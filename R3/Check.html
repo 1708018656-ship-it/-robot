@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>拾尘 R3 · 选型试算</title>
+<style>
+*{box-sizing:border-box}body{max-width:1040px;margin:auto;padding:30px 20px;background:#f4f7f8;color:#172d44;font:15px/1.6 system-ui,sans-serif}h1{font-size:27px;margin:10px 0}h2{font-size:18px;margin:0 0 12px}small{color:#006e68;letter-spacing:.1em}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:16px}section{padding:22px;background:white;border-radius:12px;border:1px solid #dce5e9}label{display:flex;justify-content:space-between;gap:10px;margin:6px 0;align-items:center}input{width:99px;font:inherit;padding:4px 7px;border:1px solid #b5c6ce;border-radius:6px;color:#145691}output{display:block;padding:14px;margin-top:18px;background:#e4f5f1;color:#006456;border-radius:7px}output.bad{color:#963800;background:#ffefe3}p{color:#425971}button{background:#006b66;color:white;border:none;border-radius:6px;padding:11px 18px;font:inherit;cursor:pointer}svg{display:block;width:100%;max-height:190px;margin-top:12px}header{display:flex;align-items:center;justify-content:space-between}footer{font-size:13px;margin:20px 0}
+</style>
+<header><small>拾尘　/　R3 工程试制</small><button id="reset">恢复示例</button></header><h1>更换参数，看哪一项先超限</h1>
+<p>默认值为压力测试示例，并非样机数据。修改蓝色数字即时重算。请用实测值替换，页面离线运行，关闭前自行记录结果。绿色仅表示通过这条简化算式。</p><main>
+<section><h2>01　电源与线束</h2><div id="s1"></div><output id="o1"></output><p>共用电池各支路的输入电流取自同一工况。例子按最不利电流叠加，持续和瞬态应分别填一遍。最低额定值取电池、开关、线、插头、保护板的最小允许值。臂独立供电。此值不能直接用来确定保险丝。</p></section>
+<section><h2>02　驱动扭矩与速度</h2><div id="s2"></div><output id="o2"></output><p>基于双轮均分牵引力，轮半径 32.5 mm，设计余量示例 1.5。拖力用平地匀速测值，车轮传动解除、刮条接地。厂家额定转矩按工作转速、实际电压和温升核实。另需实测原地转向与打滑。</p></section>
+<section><h2>03　静态抗倾覆</h2><div id="s3"></div><output id="o3"></output>
+<svg viewBox="-190 -175 380 355"><circle r="178" fill="#f0f5f7"/><polygon points="0,-145 120,-48 0,150 -120,-48" fill="#d2eae5" stroke="#007269" stroke-width="3"/><path d="M0 -170 V165 M-155 0 H155" stroke="#839cab" stroke-dasharray="5 5"/><text x="14" y="-140" fill="#1a4654">车头</text><circle id="cg" r="8" fill="#bf581b"/></svg>
+<p>原点在车体圆心，右、前为正。用四支点同高且实际着地时的支撑多边形求重心到最近边的距离。橙点是合成重心。任一点悬空时本页无效。20 mm 是初筛余量，动态、坡面和结构强度另测。</p></section>
+<section><h2>04　落地成本与续航</h2><div id="s4"></div><output id="o4"></output><p>基础车 557 元不含线材卷，按整卷向上取整。续航按 3S 标称 11.1 V，示例可用能量系数 0.75，平均功率在电池端测。程序单次约 60 秒停止。预算不含运费、补件、雷达、工具及外购臂。</p></section>
+</main><footer>试制记录填入 Acceptance.csv。此页面不控制设备，不能用于证明样机或外购件合格。</footer>
+<script>
+const $=id=>document.getElementById(id)
+const spec=[
+[['左轮 A',.945],['右轮 A',.945],['左边刷 A',.65],['右边刷 A',.65],['风机启动 A',1.7],['降压输入 A',.28],['最低允许电流 A',5]],
+[['整车质量 kg',3],['平地匀速拖力 N',2],['目标加速度 m/s²',.12],['上坡角度 °',2],['每轮额定转矩 kgf·cm',1.1],['目标线速度 mm/s',75]],
+[['不含臂车体质量 kg',2.5],['车体重心 X mm',0],['车体重心 Y mm',-10],['臂和负载总质量 kg',.65],['臂及负载的合成重心 X mm',60],['臂及负载的合成重心 Y mm',140]],
+[['切片总量含支撑 g',1278.3],['余量 %',15],['现有可用耗材 g',0],['每卷单价 元/kg',55],['电池容量 Ah',2],['实测平均功率 W',22]]]
+function calc(n,v){
+ if(v.some(x=>!Number.isFinite(x)))return ['请完整填写数值',true]
+ const [a,b,c,d,e,f,g]=v
+ if(n==1){const i=a+b+c+d+e+f;return ['总电流 '+i.toFixed(2)+' A，余量 '+(g-i).toFixed(2)+' A。'+(i>=g?'暂停接入，复核峰值和供电。':'核验同时启动及热稳定。'),i>=g]}
+ if(n==2){const t=1.5*(b+a*c+a*9.80665*Math.sin(d*Math.PI/180))*.0325/2/.0980665;return ['每轮约需 '+t.toFixed(2)+' kgf·cm，转速 '+(f*60/Math.PI/65).toFixed(1)+' rpm。'+(t>e?'额定转矩不足。':'需实测起步与转向。'),t>e]}
+ if(n==3){const x=(a*b+d*e)/(a+d),y=(a*c+d*f)/(a+d);const gap=Math.min((120*(145-y)-97*Math.abs(x))/Math.hypot(120,97),(120*(150+y)-198*Math.abs(x))/Math.hypot(120,198));$('cg').setAttribute('cx',x);$('cg').setAttribute('cy',-y);return ['合成重心 ('+x.toFixed(1)+', '+y.toFixed(1)+') mm，最近边余量 '+gap.toFixed(1)+' mm。'+(gap<20?'暂停伸臂。':'仍需系留试验。'),gap<20]}
+ const rolls=Math.ceil(Math.max(0,a*(1+b/100)-c)/1000);return ['需补 '+rolls+' 卷，小车约 '+(557+rolls*d).toFixed(0)+' 元。电量折算约 '+(60*11.1*e*.75/f).toFixed(0)+' 分钟。',false]
+}
+function refresh(){spec.forEach((fields,i)=>{let v=fields.map((_,j)=>{let el=$('in'+i+j);return el.checkValidity()?el.valueAsNumber:NaN});let out=$('o'+(i+1));if(i==2)$('cg').setAttribute('visibility',v.every(Number.isFinite)?'visible':'hidden');let [msg,bad]=calc(i+1,v);out.textContent=msg;out.className=bad?'bad':''})}
+function setup(){spec.forEach((fields,i)=>{$('s'+(i+1)).innerHTML=fields.map(([k,v],j)=>'<label>'+k+'<input required type="number" step="any" id="in'+i+j+'" value="'+v+'" min="'+(i==2&&[1,2,4,5].includes(j)?-2000:((i==1||i==2)&&j==0||i==3&&j>=4?.001:0))+'" max="'+(i==1&&j==3?45:100000)+'"></label>').join('')});refresh()}
+$('reset').onclick=setup;document.addEventListener('input',refresh);setup()
+</script></html>
