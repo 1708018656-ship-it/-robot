@@ -2,7 +2,7 @@
 
 **结论：可以分模块试制。暂缓整机批量打印、动力件盲买和自主抓瓶承诺。** 先让底盘带配重通过启停与保护测试，风道和边刷用两块小试板独立验证。实测通过后再合壳。以下阈值均为内部建议，正式规则优先。
 
-[11 页手册](Guide.pdf) · [实测记录](Acceptance.csv) · [离线试算页](Check.html) · [打印明细](Filament.csv) · [软件测试](Software/README.md) · [资料依据](References.md)
+[11 页手册](Guide.pdf) · [实测记录](Acceptance.csv) · [离线试算页](Check.html) · [打印明细](Filament.csv) · [软件测试](../../R3/Software/README.md) · [资料依据](References.md)
 
 下载整包后在浏览器打开 Check.html。默认数值仅为压力测试示例，不能作采购和验收凭证。
 

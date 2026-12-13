@@ -1,6 +1,6 @@
 # 算法与固件 · R3
 
-目标为 DevEBox STM32F407VET6 V2.0、8 MHz HSE。使用 RT-Thread v5.1.0 标准版子集，基于上游 4f7940167d172858e37373bc330c7093e8765d5b。板级工程沿用探索者目录名，已按 VE 修改链接容量、时钟和外设。请按 R3 的 Wiring.csv 接信号，参考手册接电源。
+目标为 DevEBox STM32F407VET6 V2.0、8 MHz HSE。使用 RT-Thread v5.1.0 标准版子集，基于上游 4f7940167d172858e37373bc330c7093e8765d5b。板级工程沿用探索者目录名，已按 VE 修改链接容量、时钟和外设。请按同文件夹的 Wiring.csv 接信号，参考手册接电源。
 
 1. 未接电机和电池时先用 ST-Link 经 SWD 在 0x08000000 写入 R3_F407VE.bin，校验后复位。串口 115200 8N1，无流控，命令回车结束。使用现成串口助手即可。
 2. 调整参数请解压 R3_GCC_source.zip 到独立英文路径。安装 Arm GNU Toolchain、Newlib 和 Python，运行 `python -m pip install scons==4.8.1 kconfiglib`。进入包内 bsp/stm32/stm32f407-atk-explorer，修改 applications/config.h。不要继承其他工程的 RTT_ROOT、RTT_CC。

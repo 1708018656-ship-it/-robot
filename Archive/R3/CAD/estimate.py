@@ -6,7 +6,7 @@ total=solid=0
 with (d/'Filament.csv').open('w',encoding='utf-8-sig',newline='') as f:
  w=csv.writer(f); w.writerow(['文件','名称','清单数量','实体单重 g','估算单重 g','按20板的默认用量','默认合计 g','P2S切片实测 g'])
  for row in list(csv.reader((d/'PrintList.csv').open(encoding='utf-8-sig')))[1:]:
-  name=row[0];tr=tm.load(d/'Print'/(name+'.stl'))
+  name=row[0];tr=tm.load(d.parent.parent/'R3'/'Print'/(name+'.stl'))
   a=m.Manifold(m.Mesh(np.array(tr.vertices,dtype=np.float32),np.array(tr.faces,dtype=np.uint32)))
   assert a.volume()>0
   secs=[a.slice(z) for z in np.arange(.1,tr.extents[2],.2)]
